@@ -1,0 +1,26 @@
+# Secrets and local configurations
+.env
+.env*
+*.env*
+config.py
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Explicitly keep templates
+!.env.example
+!config.example.py
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# System & IDE
+.DS_Store
+.idea/
+.vscode/
