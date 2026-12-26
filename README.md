@@ -1,81 +1,66 @@
-# Telegram E-Commerce Store with Flask Admin Panel
+# Telegram Storefront
 
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg?style=flat-square)](https://www.python.org/)
-[![Aiogram](https://img.shields.io/badge/aiogram-3.x-green.svg?style=flat-square)](https://aiogram.dev/)
-[![Flask](https://img.shields.io/badge/Flask-3.x-black.svg?style=flat-square)](https://flask.palletsprojects.com/)
-[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.x-red.svg?style=flat-square)](https://www.sqlalchemy.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-18181B?style=flat-square)](https://opensource.org/licenses/MIT)
+A Telegram store with a product catalog, shopping cart, order management and a Flask administration panel.
 
-A complete e-commerce solution integrating a customer-facing Telegram store bot with an administrative Flask web dashboard for inventory, order processing, and sales analytics.
+Customers browse products by category, change quantities in the cart and track orders in Telegram. Administrators manage products, review orders and update their status in the web dashboard.
 
-## System Features
+> **Local development only.** The development server binds to loopback with debugging disabled. Use an isolated environment with no inbound network access. Do not expose the dashboard publicly or use real customer data.
 
-### Customer Telegram Bot
-- **Interactive Product Catalog:** Visual product browsing by nested categories with high-resolution imagery and descriptions.
-- **Cart & Checkout Management:** Instant item addition, quantity modification, and item removal.
-- **Order Placement & Status Tracking:** Customer shipping address entry, order tracking, and history timeline.
-- **Payment Processing:** Integrated QR-code payment confirmation engine with auto-timeout cancellation.
+## Demo
 
-### Web Administration Console
-- **Product Inventory Management:** Full CRUD operations for catalog items with image upload capabilities.
-- **Order Pipeline Tracking:** Real-time state transitions (Pending → Processing → Dispatched → Completed).
-- **Sales Analytics Dashboard:** Historical revenue breakdowns, top-selling items, and user activity metrics.
-- **Customer CRM:** Centralized customer contact database and purchase records.
+![Administration dashboard with fictional data](docs/demo/dashboard.png)
 
-## Tech Stack
+The dashboard uses the project's HTML template with synthetic counts. The menu below is a layout mockup based on the bot's Russian button labels, not a live Telegram session.
 
-- **Bot Runtime:** Python 3.10+, `aiogram 3.x` (Asyncio)
-- **Web Dashboard:** `Flask 3.x`, `Flask-Login`
-- **ORM & Database:** `SQLAlchemy 2.x`, SQLite / PostgreSQL compatible
-- **UI Framework:** HTML5, CSS3, Jinja2 templates, FontAwesome icons
+![Bot menu mockup](docs/demo/menu.png)
 
-## Project Structure
+## Order workflow
 
-```
-telegram-ecommerce-flask-admin/
-├── run.py                  # Concurrent runner (bot + web dashboard)
-├── config.example.py       # Configuration specification blueprint
-├── bot/                    # Telegram Bot Service
-│   ├── main.py             # Bot initialization and dispatching
-│   ├── database.py         # SQLAlchemy data access layer
-│   ├── payments.py         # Invoice generation & payment verification
-│   ├── handlers/           # Message and callback route controllers
-│   ├── keyboards/          # Inline and reply keyboard builders
-│   └── utils/              # Media caching and utility functions
-├── admin_panel/            # Flask Web Management Dashboard
-│   ├── app.py              # Flask server instance and route mappings
-│   ├── models.py           # Database models and associations
-│   ├── templates/          # Jinja2 dashboard templates
-│   └── static/             # Client-side CSS, JS, and product media
-├── requirements.txt        # Package dependencies
-├── .env.example            # Environment configuration template
-└── .gitignore              # Git exclusion rules
+```mermaid
+flowchart LR
+    Catalog --> Cart --> Checkout --> Order
+    Order --> Dashboard[Flask admin panel]
+    Dashboard --> Status[Updated order status]
+    Status --> History[Customer order history]
 ```
 
-## Quick Start
+## Checkout and reporting
 
-### 1. Clone repository
-```bash
-git clone https://github.com/florichdev/telegram-ecommerce-flask-admin.git
-cd telegram-ecommerce-flask-admin
-```
+The bot supports QR payment confirmation and cancels unpaid orders on timeout. The dashboard includes product sales summaries and customer purchase history.
 
-### 2. Configure environment
-```bash
-cp config.example.py config.py
-# Fill in BOT_TOKEN, ADMIN_IDS, and FLASK_SECRET_KEY
-```
+## Components
 
-### 3. Install dependencies & launch
+- **Telegram bot** - Python and python-telegram-bot for shopping and order tracking.
+- **Administration** - Flask for product images, inventory, order status and sales summaries.
+- **Storage** - SQLite and SQLAlchemy for persistent records.
+
+## Quick start
+
+Use Python 3.10 or newer. From the repository root, prepare a virtual environment and a local configuration.
+
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+# Windows PowerShell: venv\Scripts\Activate.ps1
+# Linux or macOS: source venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+If config.py does not exist, copy `config.example.py` to `config.py`. Set FLASK_SECRET_KEY in the environment and configure a dedicated test bot and administrator account locally. See [setup instructions](SETUP.md). Starting the application connects to Telegram.
+
+```bash
 python run.py
 ```
 
-The web dashboard will be available at `http://localhost:5000` and the Telegram bot will start polling immediately.
+Open http://localhost:5000 inside the isolated environment.
+
+## Manual walkthrough
+
+1. Add a fictional product called "Sample notebook" in the dashboard.
+2. Find it in Telegram, add two units and remove one.
+3. Create a test order using fictional details. Avoid real payments.
+4. Compare the quantity in the dashboard with the cart.
+5. Update the order status and check the customer order history.
 
 ## License
 
-This project is licensed under the MIT License.
+[MIT](LICENSE)
