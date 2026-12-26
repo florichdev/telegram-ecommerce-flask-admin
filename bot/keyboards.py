@@ -1,6 +1,6 @@
 import urllib.parse
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-from database import Category
+from .database import Category
 
 def main_menu_keyboard():
     keyboard = [

@@ -5,17 +5,14 @@ import asyncio
 import time
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ConversationHandler
-from database import init_db, get_session, User, Product, CartItem, Order, OrderItem, Category
-from keyboards import main_menu_keyboard, categories_keyboard, products_keyboard, product_keyboard, profile_keyboard, orders_keyboard, cart_keyboard, search_keyboard, cart_items_keyboard, after_order_keyboard, balance_keyboard
+from .database import init_db, get_session, User, Product, CartItem, Order, OrderItem, Category
+from .keyboards import main_menu_keyboard, categories_keyboard, products_keyboard, product_keyboard, profile_keyboard, orders_keyboard, cart_keyboard, search_keyboard, cart_items_keyboard, after_order_keyboard, balance_keyboard
 from datetime import datetime
-from payments import get_payment_qr_code, check_payment_status, get_payment_amount, cleanup_old_sessions
+from .payments import get_payment_qr_code, check_payment_status, get_payment_amount, cleanup_old_sessions
 
-try:
-    from config import BOT_TOKEN, ADMIN_IDS
-except ImportError:
-    print("⚠️ Файл config.py не найден! Скопируйте config.example.py в config.py и заполните данные")
-    BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
-    ADMIN_IDS = []
+from store_settings import require_bot
+
+BOT_TOKEN = require_bot()
 SEARCH_QUERY = 1
 PAYMENT_AMOUNT = 2 
 
@@ -31,6 +28,7 @@ PHOTO_PATH = os.path.join('bot', 'img', 'ava.jpg')
 
 engine = init_db()
 logging.basicConfig(level=logging.INFO)
+logging.getLogger('httpx').setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 user_states = {}
 payment_sessions = {}

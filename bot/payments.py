@@ -1,11 +1,12 @@
 import time
 import requests
-import pyzbar.pyzbar as pyzbar
 import re
 from playwright.sync_api import sync_playwright
 from io import BytesIO
 from PIL import Image
-from config import STEAM_TRADER_COOKIES
+from store_settings import config
+
+STEAM_TRADER_COOKIES = getattr(config, 'STEAM_TRADER_COOKIES', {})
 
 def get_valid_session():
     """Используем готовые рабочие куки"""
@@ -15,14 +16,14 @@ def get_valid_session():
         required_cookies = ['sid', 'csrf_token']
         for req_cookie in required_cookies:
             if req_cookie not in STEAM_TRADER_COOKIES:
-                print(f"❌ Отсутствует важное куки в конфиге: {req_cookie}")
+                print("Payment provider details omitted")
                 return None, None
         
         cookies = STEAM_TRADER_COOKIES
         csrf_token = STEAM_TRADER_COOKIES['csrf_token']
         
-        print(f"✅ Используем куки: {len(cookies)} шт.")
-        print(f"✅ CSRF токен: {csrf_token[:20]}...")
+        print("Payment provider details omitted")
+        print("Payment provider details omitted")
         
         return cookies, csrf_token
         
@@ -65,8 +66,8 @@ def create_payment(amount):
         }
         
         print(f"📤 Отправляем запрос на создание платежа...")
-        print(f"🔑 Используем CSRF: {csrf_token[:20]}...")
-        print(f"🍪 Используем куки: {len(cookies)} шт.")
+        print("Payment provider details omitted")
+        print("Payment provider details omitted")
         
         session = requests.Session()
         
@@ -80,12 +81,12 @@ def create_payment(amount):
             timeout=30
         )
         
-        print(f"📥 Статус ответа: {response.status_code}")
+        print("Payment provider details omitted")
         
         if response.status_code == 200:
             try:
                 response_data = response.json()
-                print(f"✅ Ответ JSON: {response_data}")
+                print("Payment provider details omitted")
                 
                 if response_data.get('success'):
                     payment_url = response_data.get('redirect')
@@ -101,10 +102,10 @@ def create_payment(amount):
                     print(f"❌ Ошибка при создании платежа: {error_msg}")
             except Exception as e:
                 print(f"❌ Ошибка парсинга JSON: {str(e)}")
-                print(f"📄 Текст ответа: {response.text}")
+                print("Payment provider details omitted")
         else:
-            print(f"❌ HTTP ошибка: {response.status_code}")
-            print(f"📄 Текст ответа: {response.text}")
+            print("Payment provider details omitted")
+            print("Payment provider details omitted")
                 
         return None, None
         
@@ -116,6 +117,7 @@ def decode_qr_code(image_data):
     """Декодирует QR-код из изображения и возвращает ссылку."""
     try:
         image = Image.open(BytesIO(image_data))
+        import pyzbar.pyzbar as pyzbar
         decoded_objects = pyzbar.decode(image)
         if decoded_objects:
             return decoded_objects[0].data.decode('utf-8')
@@ -133,7 +135,7 @@ def get_qr_code_from_payment(payment_link):
         page = browser.new_page()
         
         try:
-            print(f"🌐 Открываем страницу платежа: {payment_link}")
+            print("Payment provider details omitted")
             page.goto(payment_link, wait_until="networkidle")
             time.sleep(3)
             
@@ -158,7 +160,7 @@ def get_qr_code_from_payment(payment_link):
                     continue
             
             if qr_data:
-                print(f"🔗 Ссылка из QR-кода: {qr_data}")
+                print("Payment provider details omitted")
                 return qr_data
             else:
                 print("❌ Не удалось найти QR-код, возвращаем ссылку на оплату")
@@ -191,7 +193,7 @@ def check_payment_status(payment_id):
             page = browser.new_page()
             
             try:
-                print(f"🔍 Проверяем статус платежа: {payment_url}")
+                print("Payment provider details omitted")
                 page.goto(payment_url, wait_until="networkidle")
                 time.sleep(2)
                 

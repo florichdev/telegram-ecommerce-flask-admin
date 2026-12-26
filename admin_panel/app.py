@@ -16,11 +16,11 @@ from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor
 from bot.database import Base, User, Product, Order, OrderItem, CartItem, Category, init_db
 
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from store_settings import require_session
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here'
-app.config['SECRET_KEY'] = 'admin-panel-secret'
+app.secret_key = require_session()
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax')
 
 engine = create_engine('sqlite:///shared_database.db')
 Session = sessionmaker(bind=engine)
@@ -51,12 +51,11 @@ init_db()
 
 def send_telegram_notification(user_id, message):
     try:
+        from store_settings import require_bot
         try:
-            from config import BOT_TOKEN
-        except ImportError:
-            print("⚠️ Файл config.py не найден!")
+            BOT_TOKEN = require_bot()
+        except SystemExit:
             return False
-            
         url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
         
         payload = {
@@ -174,14 +173,12 @@ def background_checker():
             print(f"Ошибка в фоновой задаче: {e}")
             time.sleep(300)
 
-checker_thread = threading.Thread(target=background_checker, daemon=True)
-checker_thread.start()
 
 @login_manager.user_loader
 def load_user(user_id):
     db = Session()
     try:
-        user = db.query(User).filter(User.id == user_id, User.is_admin == True).first()
+        user = db.query(User).filter(User.id == user_id, User.is_admin.is_(True), User.is_banned.is_not(True)).first()
         if user:
             return AdminUser(user.id)
     finally:
@@ -207,9 +204,9 @@ def login():
         
         db = Session()
         try:
-            user = db.query(User).filter(User.username == username, User.is_admin == True).first()
+            user = db.query(User).filter(User.username == username, User.is_admin.is_(True), User.is_banned.is_not(True)).first()
             
-            if user and user.check_password(password):
+            if user and user.password_hash and user.check_password(password):
                 admin_user = AdminUser(user.id)
                 login_user(admin_user)
                 flash('Успешный вход в систему!', 'success')
@@ -588,7 +585,16 @@ def contact_order_user(order_id):
 def update_order_status(order_id):
     db = Session()
     try:
-        new_status = request.form['status']
+        new_status = request.form.get('status')
+        status_translations = {
+            'pending': '⏳ Ожидает обработки',
+            'processing': '🔧 Обрабатывается',
+            'shipped': '🚚 Отправлен',
+            'delivered': '✅ Доставлен',
+            'cancelled': '❌ Отменен'
+        }
+        if new_status not in status_translations:
+            return 'Invalid order status', 400
         order = db.query(Order).filter(Order.id == order_id).first()
         
         if order and order.user_id:
@@ -606,13 +612,6 @@ def update_order_status(order_id):
             order.status = new_status
             db.commit()
             
-            status_translations = {
-                'pending': '⏳ Ожидает обработки',
-                'processing': '🔧 Обрабатывается',
-                'shipped': '🚚 Отправлен',
-                'delivered': '✅ Доставлен',
-                'cancelled': '❌ Отменен'
-            }
             
             message = (
                 f"📦 <b>Обновление статуса заказа</b>\n\n"
@@ -757,4 +756,5 @@ def add_user_balance(user_id):
         db.close()
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    threading.Thread(target=background_checker, daemon=True).start()
+    app.run(debug=False, host='127.0.0.1', port=5000)
